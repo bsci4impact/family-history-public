@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Label family photos</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(../fonts/alegreya-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(../fonts/alegreya-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(../fonts/alegreya-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+/* Same colours as the family tree */
+:root{color-scheme:light;--bg:#eef2f4;--surface:#fff;--ink:#17233d;--muted:#51607a;--rule:#b9c5d0;--link:#27549a;--note:#fdf3d3;--done:#4c7d45;--live:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111826;--surface:#1b2537;--ink:#e8edf5;--muted:#a9b6ca;--rule:#43526a;--link:#9cc0f5;--note:#3a3420;--done:#7fb277;--live:#c93a31}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111826;--surface:#1b2537;--ink:#e8edf5;--muted:#a9b6ca;--rule:#43526a;--link:#9cc0f5;--note:#3a3420;--done:#7fb277;--live:#c93a31}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--rule);border-radius:10px;background:var(--surface);padding:6px 14px;touch-action:manipulation}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1{font-size:21px;line-height:1.1;margin:0}
+#card{height:100%;max-width:720px;margin:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:12px;flex:none}
+.top h1{flex:1}
+.top small{display:block;font-size:15px;font-weight:400;color:var(--muted)}
+.bar{flex:none;height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--done)}
+#stage{flex:1 1 0;min-height:140px;display:flex;align-items:center;justify-content:center}
+#stage img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+#clue{flex:none;margin:0;padding:8px 12px;border-radius:8px;background:var(--note);font-size:16px;max-height:6.6em;overflow:auto}
+#box{flex:none;display:flex}
+textarea{width:100%;height:92px;resize:none;padding:10px 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--surface);font-size:19px;line-height:1.3}
+textarea::placeholder{color:var(--muted);opacity:1}
+.live textarea{border-color:var(--live)}
+#msg{flex:none;margin:0;min-height:1.4em;font-size:16px;color:var(--muted)}
+#msg.warn{padding:8px 12px;border-radius:8px;background:var(--note);color:var(--ink)}
+#main{flex:none;min-height:64px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:23px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.live #main{background:var(--live);color:#fff}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{flex:none;display:grid;grid-template-columns:52px 1fr 1fr 52px;gap:8px}
+.row button{padding:6px 4px}
+.row svg{display:block;margin:auto}
+/* While the phone keyboard is up, keep the photo and the words above it */
+@media (max-width:719px){.typing #stage{flex:0 0 30%}.typing #clue{max-height:3.3em}}
+@media (min-width:720px){#card{padding-top:16px}}
+#door{max-width:460px;margin:auto;padding:32px 16px}
+#door h1{font-size:34px;margin-bottom:10px}
+#door p{margin:0 0 18px}
+#door label{display:block;font-weight:700;margin-bottom:16px}
+#door input{display:block;width:100%;height:50px;margin-top:4px;padding:0 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--surface);color:var(--ink);font:400 19px "Alegreya Sans","Segoe UI",sans-serif}
+#door button{width:100%;min-height:56px;border:0;background:var(--ink);color:var(--bg);font-size:21px;font-weight:700}
+#door #doormsg{margin-top:14px;min-height:1.4em}
+#all{max-width:1100px;margin:auto;padding:8px 16px 40px}
+#filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#filters [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#grid button{display:flex;flex-direction:column;gap:6px;padding:8px;text-align:left;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+#grid img{width:100%;height:130px;object-fit:contain}
+#grid span{color:var(--muted)}
+#grid .tagged{border-color:var(--done)}
+#copied{width:100%;height:180px;margin-bottom:12px;font-size:16px}
+</style>
+</head>
+<body>
+<form id="door" hidden>
+  <h1>Help label family photos</h1>
+  <p>Look at each picture and say who is in it, where and when. A few words are enough.</p>
+  <label>Your name<input id="who" autocomplete="given-name" maxlength="30" required></label>
+  <label>Family code<input id="code" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" required></label>
+  <button>Start</button>
+  <p id="doormsg" role="status"></p>
+  <p><a href="../">Back to the family tree</a></p>
+</form>
+<main id="card" hidden>
+  <div class="top"><h1><span id="num"></span><small id="count"></small></h1><button id="toAll">All photos</button></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="stage"><img id="pic" alt=""></div>
+  <p id="clue" hidden></p>
+  <div id="box"></div>
+  <p id="msg" role="status"></p>
+  <button id="main"></button>
+  <div class="row">
+    <button id="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="dunno">Don’t know</button>
+    <button id="more">Speak more</button>
+    <button id="next" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+<section id="all" hidden>
+  <div class="top"><h1>All photos<small id="count2"></small></h1><button id="toCard">Back to tagging</button></div>
+  <div id="filters"></div>
+  <textarea id="copied" readonly hidden aria-label="All notes"></textarea>
+  <div id="grid"></div>
+</section>
+<script>
+// The pictures, the list of them and the notes are in a private repository, family-history-private. This page reads and saves them with a key that
+// opens only that repository. The key is below, locked with the family code (AES-256; tools/lock-key.mjs there puts it here). null means the page is off.
+const LOCKED = {"rounds":1000000,"salt":"poJ6MIa+zslkEEXDejnaQg==","iv":"kUhM9Bu+7ljNhxsb","data":"GDzFMearG01OAsm6gXLZDZXg3vX0n0KjDusEptLK018Lp8EM8IgGYULrCYUdbNUtSIPoz0HQRrTTLarzdvJz1h5w8Oe0DjBmsU/lM9uLnexvtR5w1RNioGTXXwmjGuetWZ5hKAkFg+cV6tHdzQ=="};
+const REPO = "https://api.github.com/repos/bsci4impact/family-history-private/contents/";
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let code = "", who = "", key = "", locked = LOCKED;
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function unlock() {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+  const lock = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(locked.salt), iterations: locked.rounds }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  try { key = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(locked.iv) }, lock, bytes(locked.data))); } catch { throw { code: "code" }; }
+}
+async function github(path, type = "raw+json", options = {}) {
+  const r = await fetch(REPO + path, { cache: "no-store", ...options, headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github." + type, ...(options.body && { "Content-Type": "application/json" }) } });
+  if (!r.ok) throw { code: r.status === 401 || r.status === 404 ? "key" : r.status === 409 || r.status === 422 ? "changed" : "failed" };
+  return r;
+}
+// Phones keep a copy of this page for a while, so it may hold the lock from before the code or key was changed. Get the current one before giving up.
+async function newerLock() {
+  try {
+    const now = JSON.parse(/^const LOCKED = (.*);$/m.exec(await (await fetch(location.pathname, { cache: "reload" })).text())[1]);
+    if (!now || now.data === locked.data) return false;
+    locked = now; return true;
+  } catch { return false; }
+}
+async function open() {
+  try { return await load(); } catch (e) { if ((e?.code === "code" || e?.code === "key") && await newerLock()) return load(); throw e; }
+}
+async function load() {
+  await unlock();
+  const [items, notes] = await Promise.all(["items.json", "notes.json"].map(f => github(f).then(r => r.json())));
+  return { items, notes };
+}
+const picture = n => github("pics/" + n + ".jpg").then(r => r.blob()).then(b => URL.createObjectURL(b.slice(0, b.size, "image/jpeg")));
+// All notes are in one file. GitHub refuses a save if somebody else saved since it was read, so read it again and retry.
+async function saveNote(n, name, { said, status }) {
+  for (let go = 0; ; go++) {
+    const file = await github("notes.json", "object+json").then(r => r.json());
+    const all = JSON.parse(new TextDecoder().decode(bytes(file.content.replace(/\s/g, ""))));
+    all[n] = { said, status, by: [...new Set([...(all[n]?.by || []), who])], at: new Date().toISOString() };
+    const text = "{\n" + Object.keys(all).sort().map(k => JSON.stringify(k) + ": " + JSON.stringify(all[k])).join(",\n") + "\n}\n";
+    const content = btoa(Array.from(new TextEncoder().encode(text), c => String.fromCharCode(c)).join(""));
+    try { await github("notes.json", "object+json", { method: "PUT", body: JSON.stringify({ message: who + ": " + name, content, sha: file.sha }) }); return; }
+    catch (e) { if (e?.code !== "changed" || go >= 5) throw e; await new Promise(r => setTimeout(r, 300 + 900 * Math.random())); }
+  }
+}
+const tidy = s => s.trim().toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+async function enter() {
+  $("doormsg").textContent = "Opening…";
+  try { const { items, notes } = await open(); store.set("label-code", code); store.set("label-who", who); $("door").hidden = true; $("card").hidden = false; start(items, notes); }
+  catch (e) { $("door").hidden = false; $("code").parentNode.hidden = false; $("doormsg").textContent = e?.code === "code" ? "That code isn’t right. Ask Josh for it." : e?.code === "key" ? "This page’s key has stopped working. Please tell Josh." : "The photos can’t be reached right now. Check your connection and try again."; }
+}
+$("door").onsubmit = e => { e.preventDefault(); code = tidy($("code").value); who = $("who").value.trim(); if (who && code) enter(); };
+// A link ending in #the-code fills the code in, so the person only gives a name
+code = tidy(decodeURIComponent(location.hash.slice(1))) || store.get("label-code") || ""; who = store.get("label-who") || "";
+if (location.hash) history.replaceState(null, "", location.pathname);
+$("code").value = code; $("who").value = who; $("code").parentNode.hidden = !!code && !who;
+if (!LOCKED) { $("door").hidden = false; $("door").querySelector("button").disabled = true; $("doormsg").textContent = "This page isn’t open yet."; }
+else if (code && who) { $("door").hidden = false; enter(); } else $("door").hidden = false;
+
+function start(PHOTOS, notes) {
+const MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const byN = Object.fromEntries(PHOTOS.map((p, i) => [p.n, i]));
+
+/* ---------- Pictures ---------- */
+const pics = {}, queue = [];
+const photo = n => pics[n] = pics[n] || picture(n).catch(e => { delete pics[n]; throw e; });
+let busyPics = 0;
+function fetchPics() { // for the grid, six at a time
+  while (busyPics < 6 && queue.length) { const img = queue.shift(); busyPics++; photo(img.dataset.n).then(u => img.src = u, () => {}).finally(() => { busyPics--; fetchPics(); }); }
+}
+const seen = new IntersectionObserver(es => { es.forEach(e => { if (!e.isIntersecting) return; seen.unobserve(e.target); queue.push(e.target); }); fetchPics(); }, { rootMargin: "300px" });
+
+/* ---------- Notes: kept on this phone first, then sent to notes.json ---------- */
+// One note per picture: { said, status: "tagged" | "unknown" | "todo", at }
+const KEY = "labels-v1";
+let tags = {}, online = "ok", flushing = false, kept = true;
+try { tags = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(tags)); kept = true; } catch { kept = false; } };
+const status = n => tags[n]?.status || "todo";
+const done = n => status(n) !== "todo";
+
+function save(n, said, st) {
+  said = said.trim();
+  st = st || (said ? "tagged" : status(n) === "unknown" ? "unknown" : "todo");
+  const old = tags[n];
+  if ((old?.said || "") === said && status(n) === st) return;
+  tags[n] = { said, status: st, at: new Date().toISOString(), dirty: true };
+  keep(); paintCount(); flush();
+}
+async function flush() {
+  if (flushing) return;
+  flushing = true;
+  for (let n; n = Object.keys(tags).find(k => tags[k].dirty && byN[k] !== undefined);) {
+    const t = tags[n];
+    try {
+      await saveNote(n, PHOTOS[byN[n]].name, t);
+      online = "ok";
+      if (tags[n] === t) { delete t.dirty; keep(); }
+    } catch (e) {
+      online = e?.code === "key" ? "refused" : "fail"; setTimeout(flush, 15000); break;
+    }
+    paintCount();
+  }
+  flushing = false; paintCount();
+}
+addEventListener("online", flush);
+for (const n in notes) if (byN[n] !== undefined && !tags[n]?.dirty) tags[n] = { said: String(notes[n].said || ""), status: notes[n].status, at: notes[n].at };
+for (const n in tags) if (!tags[n].dirty && !notes[n]) delete tags[n];
+keep();
+
+/* ---------- The card ---------- */
+let cur = 0, ta, touched = false, busy = false, note = "";
+try { cur = byN[localStorage.getItem(KEY + "-at")] ?? 0; } catch {}
+const nextTodo = from => { for (let k = 1; k <= PHOTOS.length; k++) { const i = (from + k) % PHOTOS.length; if (!done(PHOTOS[i].n)) return i; } return -1; };
+
+function go(i) {
+  if (i < 0) { show("all"); return; }
+  const typing = document.activeElement === ta;
+  cur = (i + PHOTOS.length) % PHOTOS.length; note = "";
+  const p = PHOTOS[cur];
+  try { localStorage.setItem(KEY + "-at", p.n); } catch {}
+  // A new box for each photo, so words that arrive late can't land on the next one
+  const box = document.createElement("textarea");
+  box.id = "said"; box.setAttribute("aria-label", "What is in this photo?"); box.autocapitalize = "sentences";
+  box.value = tags[p.n]?.said || "";
+  let timer;
+  box.addEventListener("input", () => { box.dataset.edited = 1; touched = true; clearTimeout(timer); timer = setTimeout(() => save(p.n, box.value), 4000); paint(); });
+  box.addEventListener("focus", () => { document.body.classList.add("typing"); paint(); });
+  box.addEventListener("blur", () => { save(p.n, box.value); setTimeout(() => { if (document.activeElement !== ta) { document.body.classList.remove("typing"); paint(); } }, 150); });
+  box.commit = st => { clearTimeout(timer); save(p.n, box.value, st); };
+  const old = ta; ta = box;
+  $("box").append(box);
+  if (typing) box.focus();
+  old?.remove();
+  $("pic").removeAttribute("src"); $("pic").alt = "Loading " + p.name + "…";
+  photo(p.n).then(u => { if (PHOTOS[cur] === p) { $("pic").src = u; $("pic").alt = p.name; } },
+    () => { if (PHOTOS[cur] === p) $("pic").alt = "This picture didn’t load. Go to the next one and back to try again."; });
+  for (const k of [1, 2]) photo(PHOTOS[(cur + k) % PHOTOS.length].n).catch(() => {});
+  $("clue").hidden = !p.clue; $("clue").textContent = p.clue || ""; $("clue").scrollTop = 0;
+  paint();
+}
+function paint() {
+  const n = PHOTOS[cur].n, has = ta.value.trim();
+  document.body.classList.toggle("live", !!session);
+  $("num").textContent = PHOTOS[cur].name;
+  const speak = !session && !has && document.activeElement !== ta;
+  $("main").dataset.do = speak ? "speak" : "next";
+  $("main").innerHTML = speak ? MIC + "Speak" : "Save, next photo";
+  $("main").disabled = busy;
+  $("more").disabled = !voice() || !!session || !has;
+  $("dunno").setAttribute("aria-pressed", status(n) === "unknown");
+  ta.placeholder = voice() ? "Who, where, when, what’s happening. Speak, or type here." : "Tap Speak, then the microphone key on your keyboard. Say who, where and when.";
+  paintCount();
+}
+function paintCount() {
+  const c = PHOTOS.filter(p => done(p.n)).length, waiting = Object.values(tags).filter(t => t.dirty).length;
+  const text = `${c} of ${PHOTOS.length} done`;
+  $("count").textContent = text; $("count2").textContent = text; $("fill").style.width = 100 * c / PHOTOS.length + "%";
+  const n = PHOTOS[cur].n, st = status(n);
+  const lost = waiting && online === "refused";
+  $("msg").classList.toggle("warn", !!lost);
+  $("msg").textContent = note || (session ? "Listening…"
+    : waiting && !kept ? "Not saved. Use “Copy all notes” under All photos before you close this."
+    : lost ? "This page’s key has stopped working. Your notes are kept on this phone and will be sent once Josh renews it."
+    : waiting && online === "fail" ? `${waiting} not sent yet. Kept on this phone.`
+    : waiting ? "Saving…"
+    : st === "tagged" ? "Saved" : st === "unknown" ? "Marked “Don’t know”" : "");
+}
+
+/* ---------- Speech ---------- */
+// The browser listens where it can. Where it can't, the microphone key on the phone's own keyboard does the job.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let srOk = !!SR, session = null;
+const voice = () => srOk;
+const KEYS = "Voice isn’t available here. Tap the box, then the microphone key on your keyboard.";
+const put = (s, words) => { s.box.value = [s.base, words.trim()].filter(Boolean).join(" "); s.box.dispatchEvent(new Event("input")); };
+const end = (s, why) => { if (!s || s.over) return; s.over = true; if (session === s) session = null; if (why) note = why; s.box.commit(); s.finished(); paint(); };
+
+function listen() {
+  if (session || busy) return;
+  touched = true; note = "";
+  const s = { box: ta, base: ta.value.trim() };
+  s.ended = new Promise(r => s.finished = r);
+  session = s;
+  const r = s.rec = new SR();
+  r.lang = "en-US"; r.interimResults = true;
+  r.continuous = !/Android/i.test(navigator.userAgent); // Android repeats words when this is on
+  r.onresult = e => put(s, [...e.results].map(x => x[0].transcript.trim()).join(" "));
+  r.onerror = e => {
+    if (["not-allowed", "service-not-allowed", "audio-capture"].includes(e.error)) { srOk = false; end(s, KEYS); }
+    else if (e.error === "no-speech") end(s, "Didn’t hear anything. Tap Speak to try again.");
+    else if (e.error === "network") end(s, "Voice needs a connection. Try again, or type.");
+  };
+  r.onend = () => end(s);
+  try { r.start(); } catch { srOk = false; end(s, KEYS); }
+  paint();
+}
+async function hush() { // stop and wait for the last words, so they stay with this photo
+  const s = session; if (!s) return;
+  const limit = new Promise(r => setTimeout(r, 2500));
+  try { s.rec.stop(); } catch {}
+  await Promise.race([s.ended, limit]);
+  try { s.rec.abort(); } catch {}
+  end(s);
+}
+async function leave(where, st) {
+  if (busy) return;
+  touched = true;
+  if (session) { busy = true; paint(); await hush(); busy = false; }
+  ta.commit(st);
+  go(where());
+}
+
+/* ---------- Buttons ---------- */
+for (const id of ["main", "dunno", "next", "prev"]) $(id).addEventListener("pointerdown", e => e.preventDefault()); // keeps the keyboard up between photos
+$("main").onclick = () => $("main").dataset.do === "speak" ? (voice() ? listen() : ta.focus()) : leave(() => ta.value.trim() || done(PHOTOS[cur].n) ? nextTodo(cur) : cur + 1);
+$("more").onclick = listen;
+$("dunno").onclick = () => leave(() => nextTodo(cur), "unknown");
+$("next").onclick = () => leave(() => cur + 1);
+$("prev").onclick = () => leave(() => cur - 1 + PHOTOS.length);
+
+/* ---------- All photos ---------- */
+let filter = "every";
+const FILTERS = [["every", "All"], ["todo", "To do"], ["tagged", "Described"], ["unknown", "Don’t know"]];
+function show(which) { $("card").hidden = which === "all"; $("all").hidden = which !== "all"; $("copied").hidden = true; if (which === "all") { grid(); scrollTo(0, 0); } }
+function grid() {
+  $("filters").replaceChildren(...FILTERS.map(([k, label]) => {
+    const b = document.createElement("button"); b.textContent = `${label} (${k === "every" ? PHOTOS.length : PHOTOS.filter(p => status(p.n) === k).length})`;
+    b.setAttribute("aria-pressed", filter === k); b.onclick = () => { filter = k; grid(); }; return b;
+  }), Object.assign(document.createElement("button"), { textContent: "Copy all notes", onclick: copyAll }));
+  $("grid").replaceChildren(...PHOTOS.map((p, i) => {
+    if (filter !== "every" && status(p.n) !== filter) return "";
+    const b = document.createElement("button"), img = new Image(), name = document.createElement("b"), said = document.createElement("span");
+    b.className = status(p.n); img.alt = ""; img.dataset.n = p.n; seen.observe(img);
+    name.textContent = p.name; said.textContent = tags[p.n]?.said || (status(p.n) === "unknown" ? "Don’t know" : "");
+    b.append(img, name, said); b.onclick = () => { show("card"); go(i); }; return b;
+  }).filter(Boolean));
+}
+async function copyAll(e) {
+  const text = PHOTOS.filter(p => done(p.n)).map(p => `${p.name}: ${tags[p.n].said || "Don’t know"}`).join("\n"), b = e.target;
+  try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { $("copied").hidden = false; $("copied").value = text; $("copied").select(); }
+}
+$("toAll").onclick = async () => { await hush(); ta.commit(); show("all"); };
+$("toCard").onclick = () => show("card");
+addEventListener("pagehide", () => ta.commit());
+
+go(cur); flush();
+if (done(PHOTOS[cur].n)) { const i = nextTodo(cur); if (i >= 0) go(i); }
+}
+</script>
+</body>
+</html>
