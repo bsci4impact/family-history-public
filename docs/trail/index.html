@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The Butterfly Trail</title>
+<title>The Lost Captions</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -24,8 +24,8 @@ p{margin:14px 0 0;min-height:2.9em;color:var(--muted)}
 </style>
 </head>
 <body>
-<p id="opening" role="status">Opening The Butterfly Trail…</p><form id="door" hidden>
-  <h1>The Butterfly Trail</h1>
+<p id="opening" role="status">Opening The Lost Captions…</p><form id="door" hidden>
+  <h1>The Lost Captions</h1>
   <label for="word">Family tree password</label>
   <input id="word" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required aria-describedby="said">
   <button id="go">Play</button>
@@ -42,7 +42,7 @@ p{margin:14px 0 0;min-height:2.9em;color:var(--muted)}
   let raw, key;
   async function read(name) {
     const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array([...raw, ...text(name)])))].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
-    const r = await fetch0("../locked/" + id);
+    const r = await fetch0("../locked/" + id + "?v=captions1");
     if (r.status === 404) throw "password"; // the files' names come from the password too
     if (!r.ok) throw "network";
     const all = new Uint8Array(await r.arrayBuffer());
