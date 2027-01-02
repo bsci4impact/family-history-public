@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Butterfly Trail</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(../fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#eef2f4,#111826);--surface:light-dark(#fff,#1b2537);--ink:light-dark(#17233d,#e8edf5);--muted:light-dark(#51607a,#a9b6ca);--rule:light-dark(#8494a6,#5d6e8a);--link:light-dark(#27549a,#9cc0f5)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:400 19px/1.45 "Alegreya Sans","Segoe UI",sans-serif}
+form{width:min(100%,380px)}
+form[hidden]{display:none}
+h1{margin:0 0 20px;font-size:40px;line-height:1.1;letter-spacing:-.01em}
+label{display:block;margin-bottom:6px;font-weight:700}
+input,button{width:100%;height:52px;border-radius:10px;font:inherit}
+input{padding:0 14px;border:1.5px solid var(--rule);background:var(--surface);color:var(--ink)}
+button{margin-top:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+button:disabled{opacity:.7;cursor:default}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+p{margin:14px 0 0;min-height:2.9em;color:var(--muted)}
+</style>
+</head>
+<body>
+<p id="opening" role="status">Opening The Butterfly Trail…</p><form id="door" hidden>
+  <h1>The Butterfly Trail</h1>
+  <label for="word">Family tree password</label>
+  <input id="word" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required aria-describedby="said">
+  <button id="go">Play</button>
+  <p id="said" role="status">You only need to do this once on this device.</p>
+</form>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script>
+// Everything behind this page is encrypted (AES-256-GCM) in locked/. The password makes the key, here in the browser, and is sent nowhere.
+// The key, not the password, is remembered on this device. build.mjs in the private repo makes this page and the files.
+{
+  const salt = "FXoVAhZQ8H84Cg1hugKS2Q==", rounds = 1000000, form = document.getElementById("door"), word = document.getElementById("word"), go = document.getElementById("go"), said = document.getElementById("said");
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), text = s => new TextEncoder().encode(s);
+  let raw, key;
+  async function read(name) {
+    const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array([...raw, ...text(name)])))].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
+    const r = await fetch0("../locked/" + id);
+    if (r.status === 404) throw "password"; // the files' names come from the password too
+    if (!r.ok) throw "network";
+    const all = new Uint8Array(await r.arrayBuffer());
+    try { return await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.subarray(0, 12) }, key, all.subarray(12)); } catch { throw "password"; }
+  }
+  const fetch0 = window.fetch.bind(window);
+  async function use(bits) { raw = bits; key = await crypto.subtle.importKey("raw", bits, "AES-GCM", false, ["decrypt"]); return read("trail"); }
+  async function derive(password) {
+    const base = await crypto.subtle.importKey("raw", text(password.trim().toLowerCase()), "PBKDF2", false, ["deriveBits"]);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes(salt), iterations: rounds }, base, 256));
+  }
+  // The app asks for its pictures and data as usual ("img/…", "map/….js", "journey/….json"); this hands it the unlocked ones.
+  function show(page) {
+    window.fetch = (u, o) => typeof u === "string" && /^journey\/\w+\.json$/.test(u) ? read(u).then(d => new Response(d, { headers: { "Content-Type": "application/json" } })) : fetch0(u, o);
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src"), ready = new Map(), wanted = new WeakMap();
+    const load = i => {
+      const name = wanted.get(i);
+      if (!ready.has(name)) ready.set(name, read(name).then(d => URL.createObjectURL(new Blob([d], { type: "image/jpeg" }))));
+      ready.get(name).then(u => { if (wanted.get(i) === name) src.set.call(i, u); }, () => { ready.delete(name); if (wanted.get(i) === name) i.dispatchEvent(new Event("error")); });
+    };
+    let near;
+    Object.defineProperty(HTMLImageElement.prototype, "src", { ...src, set(v) {
+      if (!/^img\//.test(v)) { wanted.delete(this); src.set.call(this, v); return; }
+      wanted.set(this, v);
+      queueMicrotask(() => {
+        if (this.loading !== "lazy" || ready.has(v)) return load(this);
+        near ??= new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); load(e.target); } }), { rootMargin: "500px" });
+        near.observe(this);
+      });
+    } });
+    const code = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+    Object.defineProperty(HTMLScriptElement.prototype, "src", { ...code, set(v) {
+      if (!/^(map|journey)\/[\w-]+\.js$/.test(v)) return code.set.call(this, v);
+      read(v).then(d => code.set.call(this, URL.createObjectURL(new Blob([d], { type: "text/javascript" }))), () => this.dispatchEvent(new Event("error")));
+    } });
+    document.open(); document.write(new TextDecoder().decode(page)); document.close();
+  }
+  form.onsubmit = async e => {
+    e.preventDefault(); go.disabled = true; said.textContent = "Opening the game… This may take a moment.";
+    try { const bits = await derive(word.value), page = await use(bits); store.set("tree-key", btoa(String.fromCharCode(...bits))); show(page); }
+    catch (e) { go.disabled = false; said.textContent = e === "password" ? "That password didn’t work. Please try again." : "The page couldn’t load. Check your connection and try again."; if (e === "password") word.select(); }
+  };
+  const kept = store.get("tree-key");
+  (kept ? use(bytes(kept)).then(show) : Promise.reject()).catch(e => { if (e === "password") store.set("tree-key"); document.getElementById("opening").hidden = true; form.hidden = false; if (kept && e !== "password") said.textContent = "The page couldn’t load. Check your connection and reload."; word.focus(); });
+}
+</script>
+</body>
+</html>
